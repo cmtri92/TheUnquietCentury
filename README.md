@@ -68,7 +68,7 @@ python3 tests/browser.py      # plays both builds at desktop and phone size
 
 The browser test needs `pip install playwright` and `playwright install chromium`.
 
-To render the artwork again, run the scripts in `tools/art/` with Blender's `bpy` module (`pip install bpy`): `run.py`, `scenes.py`, `faces.py`, `flags.py`, then `web.py` for the game's images and `bake.py` for the map models. They write to `tools/art/`; copy the results into `img/` and `data/`. `flags.py` and the map script also need the source files named in [CREDITS.md](CREDITS.md), placed in a `dl/` folder next to the script.
+To render the artwork again, run the scripts in `tools/art/` with Blender's `bpy` module (`pip install bpy`): `run.py`, `scenes.py`, `faces.py`, `flags.py`, then `web.py` for the game's images and `bake.py` for the map models. They write to `tools/art/`. Copy the pictures into `img/`, `mesh.json` to `data/models.json`, and wrap `mesh.bin` as base64 in `data/model-data.json` (same shape as the current file). `flags.py` and the map script also need the source files named in [CREDITS.md](CREDITS.md), placed in a `dl/` folder next to the script.
 
 ## Notes
 
