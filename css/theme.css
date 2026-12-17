@@ -78,3 +78,4 @@ button.on{background:linear-gradient(180deg,#48737f,#274a55);color:#fff;box-shad
 .key::before{pointer-events:none;z-index:2}#start{z-index:10}
 .uq:not(.sea){background:radial-gradient(ellipse at 50% 75%,#7c949d,#2d383d 60%,#171c1e)}
 #dq{width:100%;margin-bottom:8px}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+.ti.gold:hover:not(:disabled){background:radial-gradient(ellipse at 50% 34%,#f0bb55,#835b1c 65%,#553f15)}

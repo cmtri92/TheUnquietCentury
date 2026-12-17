@@ -29,6 +29,9 @@ Then open http://localhost:8000.
 | Select units | Click, or Shift-drag for several | Tap, or the dashed-square button |
 | Give an order | Right-click | Tap the target |
 | Pause and speed | Space, 1 to 5 | The clock buttons |
+| Cheats | C, or Menu, Cheats | Menu, Cheats |
+
+Cheats are switches for your own country only: endless money, recruits, fuel, steel and weapons, invincible forces and buildings, instant building and research, faster troops and clock, and more. They are stored in the save. Switching one off brings the old treasury and stocks back.
 
 ## Layout
 
@@ -37,6 +40,7 @@ Then open http://localhost:8000.
 | `index.html`, `css/`, `fonts/` | The page and its look |
 | `js/data.js` | Countries, technologies, programmes, events |
 | `js/sim.js`, `js/systems.js`, `js/ai.js` | The simulation. No browser code, so it also runs in Node |
+| `js/cheats.js`, `js/cheatmenu.js` | Cheat rules and the cheat screen |
 | `js/map.js`, `js/models.js` | WebGL 2 map, 3D models, effects |
 | `js/ui.js`, `js/panels.js`, `js/screens.js` | Interface |
 | `js/sound.js` | Music and effects, composed and synthesised by code |

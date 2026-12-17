@@ -68,7 +68,7 @@ let SLV=null;function supplyLv(){SLV=new Map();for(const c of G.C){if(!c.war&&c.
 for(const c of G.C)for(const d of c._d||[]){if(sea(d.p)){d.sp=1;continue}const v=SLV.get(c.i);if(!v){d.sp=1;continue}const g=cmdOf(c,d);let n=0;for(const o of AT[d.p])if(friendly(c.i,o.c))n+=.7+TS(G.C[o.c],o.t).mot*.6;const cap=3+G.P.infra[d.p]*1.1+G.P.hub[d.p]*4;d.sp=clamp(v[d.p]*1.25*Math.min(1,cap/Math.max(n*(g&&g.tr.includes('log')?.75:1),.1)),.1,1)}}
 const supF=x=>x.sp==null?1:.55+.45*x.sp;
 // --- energy and fuel, called from ecoDay
-function energy(c,T){let p=0;for(const i of mine(c))p+=G.P.pow[i]*(1-G.P.dmg[i]);const sup=p*10+(T.res[0]*.15)+mod(c,'pwr');const need=(T.civ+T.mil*1.2+T.yard)*.95+2;c.en=[sup,need];return clamp(sup/need,.6,1)}
+function energy(c,T){let p=0;for(const i of mine(c))p+=G.P.pow[i]*(1-G.P.dmg[i]);const sup=p*10+(T.res[0]*.15)+mod(c,'pwr');const need=(T.civ+T.mil*1.2+T.yard)*.95+2;if(cheat('fuel',c.i)){c.en=[Math.max(sup,need*1.2),need];return 1}c.en=[sup,need];return clamp(sup/need,.6,1)}
 function fuelDay(c,T,used){const cap=40+T.res[0]*10+T.civ*3;c.fcap=cap;c.fuel=clamp(c.fuel+(T.res[0]*(1-(c.block||0)*.3)*.5+(c.cash>0?used*.36:0)-used*.5)/3,0,cap);return clamp(c.fuel/(cap*.12),.25,1)}
 // --- daily hook per country
 function xDay(c){const me=c.i===G.me;
@@ -76,7 +76,7 @@ if(c.war)c.everWar=1;
 // xp
 if(c._inb){c.xp.l=Math.min(500,c.xp.l+Math.min(1.2,c._inb*.05))}c.xp.l=Math.min(500,c.xp.l+.02);c.xp.a=Math.min(500,c.xp.a+(c.war?.12:.015));c.xp.n=Math.min(500,c.xp.n+(c.war&&(c._f||[]).length?.1:.012));
 // project
-if(c.prj){const p=PROJ.find(x=>x[0]===c.prj.k);if(c.cash>0||me&&c.cash>-c.inc){c.cash-=p[5]/30;c.prj.d+=1+mod(c,'res')*.5;if(!c.prj.e&&c.prj.d>p[4]*.5){c.prj.e=1;if(me)UI.ask({t:`${p[1]}: a fork in the road`,x:'The team can take the safe route, or gamble on a bolder design.',o:[['Play it safe',()=>{}],['Gamble (half the chance to save 60 days, otherwise lose 40)',()=>{if(c.prj)c.prj.d+=rnd()<.5?60:-40}]]})}if(c.prj.d>=p[4]){c.prjd[c.prj.k]=1;c.prj=null;c.calc=1;G.firstp=G.firstp||{};if(!G.firstp[p[0]]){G.firstp[p[0]]=c.i;log(`${c.name} is first in the world with ${p[1].toLowerCase()}`,'tech',c.cap)}if(me)UI.note('tech',`Breakthrough: ${p[1]}`,-1)}}}
+if(c.prj){const p=PROJ.find(x=>x[0]===c.prj.k);if(c.cash>0||me&&c.cash>-c.inc){c.cash-=p[5]/30;if(cheat('res',c.i)){c.prj.e=1;c.prj.d=p[4]}c.prj.d+=1+mod(c,'res')*.5;if(!c.prj.e&&c.prj.d>p[4]*.5){c.prj.e=1;if(me)UI.ask({t:`${p[1]}: a fork in the road`,x:'The team can take the safe route, or gamble on a bolder design.',o:[['Play it safe',()=>{}],['Gamble (half the chance to save 60 days, otherwise lose 40)',()=>{if(c.prj)c.prj.d+=rnd()<.5?60:-40}]]})}if(c.prj.d>=p[4]){c.prjd[c.prj.k]=1;c.prj=null;c.calc=1;G.firstp=G.firstp||{};if(!G.firstp[p[0]]){G.firstp[p[0]]=c.i;log(`${c.name} is first in the world with ${p[1].toLowerCase()}`,'tech',c.cap)}if(me)UI.note('tech',`Breakthrough: ${p[1]}`,-1)}}}
 // firms
 if(G.day%30===c.i%30)for(const i in c.firm){const f=c.firm[i];if(!f.on)continue;const w=c.lines.reduce((s,l)=>s+(FIRMS[i][1].split(' ').includes(l.k)?l.w||0:0),0);f.x+=4+w*1.6;if(f.x>=60+f.lv*45){f.x=0;f.lv++;f.pt++;if(me)UI.note('agenda',`${FIRMS[i][0]} has earned an improvement`,-1)}}
 // commanders
@@ -106,7 +106,7 @@ const ci=(o.spy?(o.spy.ag.filter(x=>x.m==='count'&&!x.jail).length*(o.spy.up[3]?
 const watched=(c,o)=>c.spy&&c.spy.ag.some(a=>a.m==='intel'&&a.t===o&&!a.jail&&(c.spy.net[o]||0)>=15);
 // visibility of a province for the player
 let VIS=null;function vis_(){const c=G.C[G.me];VIS=new Uint8Array(NP);const mark=p=>{VIS[p]=1;for(const q of ADJ[p])VIS[q]=1};for(const p of mine(c))mark(p);for(const d of c._d||[])mark(d.p);for(const f of c._f||[])mark(f.p);for(const o of G.C)if(o!==c&&!o.dead&&(friendly(c.i,o.i)))for(const p of mine(o))VIS[p]=1}
-const canSee=(p,o)=>{const c=G.C[G.me];return o===G.me||!isEn(G.me,o)&&!G.fog2||VIS&&VIS[p]||mod(c,'eye')>0||watched(c,o)};
+const canSee=(p,o)=>{const c=G.C[G.me];return o===G.me||cheat('fog')||!isEn(G.me,o)&&!G.fog2||VIS&&VIS[p]||mod(c,'eye')>0||watched(c,o)};
 // --- market
 function marketTick(){if(G.day%30)return;G.mkt=[];const l=G.C.filter(c=>!c.dead&&c.i!==G.me&&!c.war&&c.T.mil>=3&&!isEn(G.me,c.i)&&rel(G.C[G.me],c)>-25);for(let i=0;i<9&&l.length;i++){const c=pick(l),ks=['kit','art','ifv','tank','sam','fgt','stk','msl','uav'].filter(k=>c.st[k]>({kit:600,art:30,ifv:40,tank:30,sam:12,fgt:30,stk:24,msl:20,uav:40}[k])&&canMake(c,k));if(!ks.length)continue;const k=pick(ks);if(G.mkt.some(m=>m.c===c.i&&m.k===k))continue;const n=Math.max(1,Math.floor(c.st[k]*(.08+rnd()*.14)));G.mkt.push({c:c.i,k,n,$:Math.round(n*EQ[k][1]*.0068*(1.25-rel(G.C[G.me],c)/400)*10)/10})}}
 function buy(c,i){const m=G.mkt[i];if(!m)return'Sold';if(c.cash<m.$)return'Not enough money';const o=G.C[m.c];c.cash-=m.$;o.cash+=m.$;const n=Math.min(m.n,Math.floor(o.st[m.k]));o.st[m.k]-=n;c.st[m.k]+=n;rel(c,o,3);G.mkt.splice(i,1);return''}
@@ -130,7 +130,7 @@ function raid(c,p,k){const o=G.P.ctl[p];if(!isEn(c.i,o))return'Not an enemy targ
 function emp(c,p){if(!c.prjd.emp)return'Complete pulse weapons first';if((c.empAt||0)>G.day)return`Recharged in ${c.empAt-G.day} days`;if(!isEn(c.i,G.P.ctl[p]))return'Not an enemy target';c.empAt=G.day+120;for(const q of[p,...LAD[p]])for(const d of AT[q])if(isEn(c.i,d.c)){const m=TS(G.C[d.c],d.t).mot;d.org*=.65-m*.35;d.rest=6}UI.boom(p,3);return''}
 // --- peace conference
 function peaceCost(c,V,p){return Math.round((vpOf(p)*1.1+(p===c.cap?14:0))*(G.P.ctl[p]===V.i?1:1.8)*10)/10}
-function peaceScore(c,V,w){let s=0,t=0;for(const p of c.home){const v=vpOf(p)*1.1;t+=v;if(G.P.ctl[p]===V.i)s+=v}const sh=(w.a.includes(V.i)?w.a:w.d).length;return Math.round(Math.max(t*.45,s*1.15)+20)}
+function peaceScore(c,V,w){if(G.cht?.win===c.i&&V.i===G.me)return Math.round(c.home.reduce((s,p)=>s+vpOf(p)*2,0)+300);let s=0,t=0;for(const p of c.home){const v=vpOf(p)*1.1;t+=v;if(G.P.ctl[p]===V.i)s+=v}const sh=(w.a.includes(V.i)?w.a:w.d).length;return Math.round(Math.max(t*.45,s*1.15)+20)}
 function conference(c,V,d){V.won=(V.won||0)+1;const prov=d.take||[];for(const p of prov)setOwn(p,V.i);alarm(prov.length*.5+(d.client?5:0));for(const i of d.free||[]){const o=G.C[i];for(let p=0;p<NL;p++)if(M.prov[p][3]===i&&G.P.own[p]===c.i)setOwn(p,i);o.dead=false;o.home=allOwn(o);if(!o.home.includes(o.cap))o.cap=o.home[0]??o.cap}
 c.home=allOwn(c);if(d.pay){V.cash+=Math.max(5,c.T.civ*1.6);tmp(c,{inc:-.25},720)}if(d.disarm)tmp(c,{arm:-.5},1440);if(!c.home.length){c.dead=true;c.pend=0;settleOut(c,V);log(`${V.name} dissolves ${c.name}`,'cap',c.cap);return}
 if(prov.includes(c.cap))c.cap=c.home.slice().sort((a,b)=>POP[b]-POP[a])[0];settle(c,V,d.client?'puppet':d.regime?'regime':'white')}
